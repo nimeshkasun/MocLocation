@@ -6,7 +6,7 @@ import UIKit
 /// This channel only provides a one-shot real location (to centre the map); the Dart
 /// side offers GPX export + developer-tool instructions for device-wide simulation.
 @main
-@objc class AppDelegate: FlutterAppDelegate, CLLocationManagerDelegate {
+@objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate, CLLocationManagerDelegate {
   private let locationManager = CLLocationManager()
   private var pendingResults: [FlutterResult] = []
 
@@ -14,32 +14,36 @@ import UIKit
     _ application: UIApplication,
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
   ) -> Bool {
-    GeneratedPluginRegistrant.register(with: self)
     locationManager.delegate = self
     locationManager.desiredAccuracy = kCLLocationAccuracyBest
+    return super.application(application, didFinishLaunchingWithOptions: launchOptions)
+  }
 
-    if let controller = window?.rootViewController as? FlutterViewController {
-      let channel = FlutterMethodChannel(
-        name: "moc_location/control", binaryMessenger: controller.binaryMessenger)
-      channel.setMethodCallHandler { [weak self] call, result in
-        guard let self = self else { return }
-        switch call.method {
-        case "platformInfo":
-          result([
-            "platform": "ios",
-            "supportsSystemMock": false,
-            "sdk": UIDevice.current.systemVersion,
-          ])
-        case "lastKnownLocation":
-          self.requestLocation(result)
-        case "status":
-          result(["running": false])
-        default:
-          result(FlutterMethodNotImplemented)
-        }
+  // iOS 27 requires the UIScene lifecycle: the engine is created by FlutterSceneDelegate,
+  // so plugins and channels are registered here instead of on window.rootViewController.
+  func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
+    GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
+
+    let channel = FlutterMethodChannel(
+      name: "moc_location/control",
+      binaryMessenger: engineBridge.applicationRegistrar.messenger())
+    channel.setMethodCallHandler { [weak self] call, result in
+      guard let self = self else { return }
+      switch call.method {
+      case "platformInfo":
+        result([
+          "platform": "ios",
+          "supportsSystemMock": false,
+          "sdk": UIDevice.current.systemVersion,
+        ])
+      case "lastKnownLocation":
+        self.requestLocation(result)
+      case "status":
+        result(["running": false])
+      default:
+        result(FlutterMethodNotImplemented)
       }
     }
-    return super.application(application, didFinishLaunchingWithOptions: launchOptions)
   }
 
   private func requestLocation(_ result: @escaping FlutterResult) {
