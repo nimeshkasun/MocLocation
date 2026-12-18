@@ -109,7 +109,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin, 
         ScaffoldMessenger.of(context)
           ..hideCurrentSnackBar()
           ..showSnackBar(SnackBar(
-            content: const Text('Location permission is off for MocLocation.'),
+            content: const Text('Location permission is off for GeoWarp.'),
             action: SnackBarAction(label: 'Settings', onPressed: Geolocator.openAppSettings),
           ));
       } else {
@@ -161,7 +161,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin, 
   Future<void> _exportGpx() async {
     final file = await app.exportGpx();
     await SharePlus.instance.share(
-      ShareParams(files: [XFile(file.path)], subject: 'MocLocation GPX'),
+      ShareParams(files: [XFile(file.path)], subject: 'GeoWarp GPX'),
     );
   }
 

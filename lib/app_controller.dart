@@ -249,7 +249,7 @@ class AppController extends ChangeNotifier {
     final p = selected!;
     final name = _xmlEscape(selectedLabel);
     final gpx = '''<?xml version="1.0" encoding="UTF-8"?>
-<gpx version="1.1" creator="MocLocation" xmlns="http://www.topografix.com/GPX/1/1">
+<gpx version="1.1" creator="GeoWarp" xmlns="http://www.topografix.com/GPX/1/1">
   <wpt lat="${p.latitude.toStringAsFixed(7)}" lon="${p.longitude.toStringAsFixed(7)}">
     <name>$name</name>
   </wpt>
@@ -258,7 +258,7 @@ class AppController extends ChangeNotifier {
     final dir = await getTemporaryDirectory();
     final safe = selectedLabel.replaceAll(RegExp(r'[^A-Za-z0-9]+'), '_');
     final trimmed = safe.length > 40 ? safe.substring(0, 40) : safe;
-    final file = File('${dir.path}/MocLocation_$trimmed.gpx');
+    final file = File('${dir.path}/GeoWarp_$trimmed.gpx');
     await file.writeAsString(gpx);
     await places.addRecent(selectedLabel, p);
     notifyListeners();

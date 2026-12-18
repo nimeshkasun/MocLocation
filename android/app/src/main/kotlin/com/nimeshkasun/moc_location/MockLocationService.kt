@@ -303,7 +303,7 @@ class MockLocationService : Service() {
     private fun acquireWakeLock() {
         if (wakeLock?.isHeld == true) return
         val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
-        wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "MocLocation::mock").apply {
+        wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "GeoWarp::mock").apply {
             setReferenceCounted(false)
             acquire()
         }
@@ -361,7 +361,7 @@ class MockLocationService : Service() {
             .setSmallIcon(R.drawable.ic_stat_mock)
             .setContentTitle(label?.takeIf { it.isNotBlank() } ?: "Mocking location")
             .setContentText(coords)
-            .setSubText("MocLocation active")
+            .setSubText("GeoWarp active")
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setContentIntent(openIntent)

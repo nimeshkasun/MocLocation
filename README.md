@@ -1,16 +1,32 @@
-# moc_location
+# GeoWarp
 
-A new Flutter project.
+Pick a spot on the map and make the whole device believe it's there. Built with Flutter for testing location-based apps.
 
-## Getting Started
+## Android
 
-This project is a starting point for a Flutter application.
+GeoWarp runs a foreground service that feeds the chosen location to the GPS, network and fused location providers once a second. Every app sees it, Google Maps included, even while GeoWarp is in the background or the screen is off.
 
-A few resources to get you started if this is your first Flutter project:
+One-time setup (the app has a checklist for it):
 
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
+1. Allow location and notifications.
+2. Turn on Developer options (Settings › About phone › tap Build number 7 times).
+3. In Developer options › Select mock location app, choose **GeoWarp**.
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## iOS
+
+iOS doesn't let an app override the GPS for other apps. GeoWarp picks the location and exports a GPX file, and the in-app help (?) has copyable commands for spoofing from a Mac:
+
+```sh
+xcrun devicectl list devices                     # find the device ID
+xcrun devicectl device simulate location coordinate --device <UDID> --latitude <lat> --longitude <lng>
+xcrun devicectl device simulate location clear --device <UDID>
+```
+
+## Development
+
+```sh
+flutter pub get
+flutter run --release            # pick the device when prompted
+```
+
+Map tiles: © OpenStreetMap contributors; satellite imagery © Esri. Search uses OpenStreetMap Nominatim.

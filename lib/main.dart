@@ -17,17 +17,17 @@ Future<void> main() async {
 
   final app = AppController();
   await app.init();
-  runApp(MocLocationApp(app: app));
+  runApp(GeoWarpApp(app: app));
 }
 
-class MocLocationApp extends StatelessWidget {
+class GeoWarpApp extends StatelessWidget {
   final AppController app;
-  const MocLocationApp({super.key, required this.app});
+  const GeoWarpApp({super.key, required this.app});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'MocLocation',
+      title: 'GeoWarp',
       debugShowCheckedModeBanner: false,
       theme: buildTheme(),
       home: HomeScreen(app: app),

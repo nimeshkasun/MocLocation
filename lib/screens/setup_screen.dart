@@ -121,8 +121,8 @@ class _SetupScreenState extends State<SetupScreen> with WidgetsBindingObserver {
                   _StepCard(
                     index: 3,
                     done: s.mockApp,
-                    title: 'Select MocLocation as mock app',
-                    body: 'In Developer options, scroll to “Select mock location app” and choose MocLocation.',
+                    title: 'Select GeoWarp as mock app',
+                    body: 'In Developer options, scroll to “Select mock location app” and choose GeoWarp.',
                     action: s.mockApp ? null : 'Open Developer options',
                     onAction: () async {
                       final opened = await MockPlatform.openDeveloperOptions();
@@ -150,7 +150,7 @@ class _SetupScreenState extends State<SetupScreen> with WidgetsBindingObserver {
                   ),
                   const _Tip(
                     text: 'Battery savers (Samsung, Xiaomi, OnePlus…) may kill background apps. '
-                        'Set MocLocation\'s battery usage to “Unrestricted” for long sessions.',
+                        'Set GeoWarp\'s battery usage to “Unrestricted” for long sessions.',
                   ),
                 ],
               ),

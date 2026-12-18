@@ -16,7 +16,7 @@ class PlaceResult {
 class Geocoding {
   static const _host = 'nominatim.openstreetmap.org';
   static const _headers = {
-    'User-Agent': 'MocLocation-TestApp/1.0 (flutter)',
+    'User-Agent': 'GeoWarp-TestApp/1.0 (flutter)',
     'Accept-Language': 'en',
   };
 
