@@ -152,19 +152,20 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin, 
 
   TileLayer _tiles() {
     switch (app.mapStyle) {
+      // OpenStreetMap standard tiles: free, no API key (CARTO basemaps now require one).
+      // Midnight is the same tiles run through flutter_map's dark-mode colour filter.
       case MapStyle.dark:
         return TileLayer(
-          urlTemplate: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
-          subdomains: const ['a', 'b', 'c', 'd'],
-          retinaMode: RetinaMode.isHighDensity(context),
+          urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
           userAgentPackageName: 'com.nimeshkasun.moc_location',
+          maxNativeZoom: 19,
+          tileBuilder: darkModeTileBuilder,
         );
       case MapStyle.light:
         return TileLayer(
-          urlTemplate: 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
-          subdomains: const ['a', 'b', 'c', 'd'],
-          retinaMode: RetinaMode.isHighDensity(context),
+          urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
           userAgentPackageName: 'com.nimeshkasun.moc_location',
+          maxNativeZoom: 19,
         );
       case MapStyle.satellite:
         return TileLayer(
@@ -178,7 +179,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin, 
 
   String get _attribution => app.mapStyle == MapStyle.satellite
       ? '© Esri, Maxar, Earthstar Geographics'
-      : '© OpenStreetMap contributors © CARTO';
+      : '© OpenStreetMap contributors';
 
   // ------------------------------------------------------------------- build
 
