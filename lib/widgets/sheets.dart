@@ -245,23 +245,42 @@ class IosHelpSheet extends StatelessWidget {
           const SizedBox(height: 18),
           _Step(
             n: 1,
-            title: 'Xcode (simplest)',
-            body: 'Export the GPX below, then run any app on your iPhone from Xcode and choose '
-                'Debug › Simulate Location › Add GPX File… The whole device uses that location while '
-                'the debug session is attached.',
+            title: 'Xcode command line (recommended)',
+            body: 'Phone plugged in and unlocked. Nothing to install — uses Xcode\'s devicectl. '
+                'Find your device id with “xcrun devicectl list devices”.',
+            commands: [
+              ('Set location', 'xcrun devicectl device simulate location coordinate '
+                  '--device <iPhone-UDID> --latitude $lat --longitude $lng'),
+              ('Clear (back to real GPS)', 'xcrun devicectl device simulate location clear '
+                  '--device <iPhone-UDID>'),
+            ],
           ),
           _Step(
             n: 2,
-            title: 'Command line (no Xcode project needed)',
-            body: 'With Developer Mode on and the phone connected, using pymobiledevice3 '
-                '(on iOS 17+ start a tunnel first with “sudo pymobiledevice3 remote tunneld”):',
-            command: 'pymobiledevice3 developer dvt simulate-location set -- $lat $lng',
+            title: 'pymobiledevice3',
+            body: 'On iOS 17+ keep the tunnel running in its own Terminal window, then set or clear '
+                'the location from another window.',
+            commands: [
+              ('1 · Start tunnel (leave running)', 'sudo pymobiledevice3 remote tunneld'),
+              ('2 · Set location', 'pymobiledevice3 developer dvt simulate-location set -- $lat $lng'),
+              ('Clear (back to real GPS)', 'pymobiledevice3 developer dvt simulate-location clear'),
+            ],
           ),
           _Step(
             n: 3,
+            title: 'Xcode with GPX',
+            body: 'Export the GPX below, run any app on the iPhone from Xcode and choose '
+                'Debug › Simulate Location › Add GPX File… Works while the debug session is attached; '
+                'choose “Don\'t Simulate Location” to clear.',
+          ),
+          _Step(
+            n: 4,
             title: 'iOS Simulator',
-            body: 'For the simulator, set the location for every app in one command:',
-            command: 'xcrun simctl location booted set $lat,$lng',
+            body: 'Applies to every app in the booted simulator.',
+            commands: [
+              ('Set location', 'xcrun simctl location booted set $lat,$lng'),
+              ('Clear', 'xcrun simctl location booted clear'),
+            ],
           ),
           const SizedBox(height: 8),
           GradientButton(
@@ -284,13 +303,13 @@ class _Step extends StatelessWidget {
   final int n;
   final String title;
   final String body;
-  final String? command;
-  const _Step({required this.n, required this.title, required this.body, this.command});
+  final List<(String, String)> commands;
+  const _Step({required this.n, required this.title, required this.body, this.commands = const []});
 
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 18),
+      padding: const EdgeInsets.only(bottom: 20),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -309,45 +328,85 @@ class _Step extends StatelessWidget {
                 Text(title, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
                 const SizedBox(height: 4),
                 Text(body, style: const TextStyle(color: AppColors.textDim, height: 1.4)),
-                if (command != null) ...[
-                  const SizedBox(height: 8),
-                  Material(
-                    color: Colors.black.withValues(alpha: 0.35),
-                    borderRadius: BorderRadius.circular(12),
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(12),
-                      onTap: () {
-                        Clipboard.setData(ClipboardData(text: command!));
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('Command copied'), duration: Duration(seconds: 1)),
-                        );
-                      },
-                      child: Padding(
-                        padding: const EdgeInsets.all(12),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: Text(
-                                command!,
-                                style: const TextStyle(
-                                  fontFamily: 'monospace',
-                                  fontFamilyFallback: ['Menlo', 'Courier'],
-                                  fontSize: 12.5,
-                                  color: AppColors.cyan,
-                                ),
-                              ),
-                            ),
-                            const Icon(Icons.copy_rounded, size: 16, color: AppColors.textDim),
-                          ],
-                        ),
-                      ),
+                for (final (label, command) in commands) ...[
+                  const SizedBox(height: 10),
+                  Text(
+                    label.toUpperCase(),
+                    style: const TextStyle(
+                      color: AppColors.textDim,
+                      fontSize: 10.5,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 0.8,
                     ),
                   ),
+                  const SizedBox(height: 4),
+                  _CommandBox(command: command),
                 ],
               ],
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Monospace command with tap-to-copy; the icon flips to a check for feedback
+/// (a SnackBar would be hidden behind the modal sheet).
+class _CommandBox extends StatefulWidget {
+  final String command;
+  const _CommandBox({required this.command});
+
+  @override
+  State<_CommandBox> createState() => _CommandBoxState();
+}
+
+class _CommandBoxState extends State<_CommandBox> {
+  bool _copied = false;
+
+  Future<void> _copy() async {
+    await Clipboard.setData(ClipboardData(text: widget.command));
+    HapticFeedback.selectionClick();
+    if (!mounted) return;
+    setState(() => _copied = true);
+    await Future<void>.delayed(const Duration(milliseconds: 1400));
+    if (mounted) setState(() => _copied = false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.black.withValues(alpha: 0.35),
+      borderRadius: BorderRadius.circular(12),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(12),
+        onTap: _copy,
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  widget.command,
+                  style: const TextStyle(
+                    fontFamily: 'monospace',
+                    fontFamilyFallback: ['Menlo', 'Courier'],
+                    fontSize: 12.5,
+                    height: 1.35,
+                    color: AppColors.cyan,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              AnimatedSwitcher(
+                duration: const Duration(milliseconds: 180),
+                child: _copied
+                    ? const Icon(Icons.check_circle_rounded, key: ValueKey('ok'), size: 18, color: AppColors.live)
+                    : const Icon(Icons.copy_rounded, key: ValueKey('copy'), size: 16, color: AppColors.textDim),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
