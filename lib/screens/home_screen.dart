@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -25,6 +26,7 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin, WidgetsBindingObserver {
   final _map = MapController();
   bool _mapReady = false;
+  bool _userMovedMap = false;
   AnimationController? _flight;
   Timer? _clock;
 
@@ -53,13 +55,25 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin, 
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) app.refreshSetup();
+    if (state == AppLifecycleState.resumed) {
+      app.refreshSetup();
+      app.startLocationUpdates(request: false);
+    } else if (state == AppLifecycleState.paused) {
+      // No need to track the real location while we're in the background.
+      app.stopLocationUpdates();
+    }
   }
 
+  /// Opens on the mocked spot if mocking, otherwise centres on the user's real
+  /// location as soon as the first fix arrives (unless they've already panned).
   Future<void> _initialCamera() async {
-    if (app.selected != null) return; // map already opens there
-    final here = await MockPlatform.lastKnownLocation();
-    if (here != null && mounted) _flyTo(here, zoom: 15);
+    if (app.isMocking) return; // map already opens on the mocked spot
+    try {
+      final here = await app.firstFix.timeout(const Duration(seconds: 20));
+      if (mounted && !_userMovedMap && !app.isMocking) _flyTo(here, zoom: 16);
+    } on TimeoutException {
+      // No fix yet – stay where we are.
+    }
   }
 
   // ------------------------------------------------------------------ camera
@@ -88,10 +102,19 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin, 
   }
 
   Future<void> _locateMe() async {
-    final here = await MockPlatform.lastKnownLocation();
+    final here = await app.currentPosition();
     if (!mounted) return;
     if (here == null) {
-      _snack('Couldn\'t get your location. Check location permission.');
+      if (app.locationDenied) {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(SnackBar(
+            content: const Text('Location permission is off for MocLocation.'),
+            action: SnackBarAction(label: 'Settings', onPressed: Geolocator.openAppSettings),
+          ));
+      } else {
+        _snack('Couldn\'t get a location fix. Is Location turned on?');
+      }
       return;
     }
     _flyTo(here, zoom: 16);
@@ -191,6 +214,9 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin, 
         final mocked = app.status.position;
         final selected = app.selected;
         final showPin = selected != null && !app.selectionIsMocked;
+        // On Android the device location *is* the mock while the service runs,
+        // so the blue dot only shows the real position when not mocking.
+        final real = (MockPlatform.isAndroid && app.isMocking) ? null : app.realPosition;
         return Scaffold(
           resizeToAvoidBottomInset: false,
           body: Stack(
@@ -207,6 +233,9 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin, 
                     flags: InteractiveFlag.all & ~InteractiveFlag.rotate,
                   ),
                   onMapReady: () => _mapReady = true,
+                  onPositionChanged: (_, hasGesture) {
+                    if (hasGesture) _userMovedMap = true;
+                  },
                   onTap: (_, p) {
                     FocusManager.instance.primaryFocus?.unfocus();
                     _pick(p, null, fly: false);
@@ -215,8 +244,28 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin, 
                 ),
                 children: [
                   _tiles(),
+                  if (real != null && app.realAccuracy > 0)
+                    CircleLayer(
+                      circles: [
+                        CircleMarker(
+                          point: real,
+                          radius: app.realAccuracy,
+                          useRadiusInMeter: true,
+                          color: AppColors.blueDot.withValues(alpha: 0.14),
+                          borderColor: AppColors.blueDot.withValues(alpha: 0.35),
+                          borderStrokeWidth: 1,
+                        ),
+                      ],
+                    ),
                   MarkerLayer(
                     markers: [
+                      if (real != null)
+                        Marker(
+                          point: real,
+                          width: 60,
+                          height: 60,
+                          child: const IgnorePointer(child: BlueDot()),
+                        ),
                       if (mocked != null)
                         Marker(
                           point: mocked,

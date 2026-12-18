@@ -156,3 +156,59 @@ class _LiveDotState extends State<LiveDot> with SingleTickerProviderStateMixin {
         ),
       );
 }
+
+/// Real device location – the familiar blue dot with a soft breathing halo.
+class BlueDot extends StatefulWidget {
+  const BlueDot({super.key});
+
+  @override
+  State<BlueDot> createState() => _BlueDotState();
+}
+
+class _BlueDotState extends State<BlueDot> with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 2000),
+  )..repeat(reverse: true);
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _c,
+      builder: (context, _) {
+        final t = Curves.easeInOut.transform(_c.value);
+        return Stack(
+          alignment: Alignment.center,
+          children: [
+            Container(
+              width: 34 + 14 * t,
+              height: 34 + 14 * t,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: AppColors.blueDot.withValues(alpha: 0.22 - 0.1 * t),
+              ),
+            ),
+            Container(
+              width: 20,
+              height: 20,
+              decoration: BoxDecoration(
+                color: AppColors.blueDot,
+                shape: BoxShape.circle,
+                border: Border.all(color: Colors.white, width: 3),
+                boxShadow: [
+                  BoxShadow(color: Colors.black.withValues(alpha: 0.3), blurRadius: 6, offset: const Offset(0, 2)),
+                ],
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+}

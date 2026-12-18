@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:path_provider/path_provider.dart';
 
@@ -26,7 +27,16 @@ class AppController extends ChangeNotifier {
   bool jitter = false;
   MapStyle mapStyle = MapStyle.dark;
 
+  /// Live device location (the real one before mocking; on Android it becomes the
+  /// mocked one while the service runs, so the UI hides it then).
+  LatLng? realPosition;
+  double realAccuracy = 0;
+  bool locationDenied = false;
+  final _firstFix = Completer<LatLng>();
+  Future<LatLng> get firstFix => _firstFix.future;
+
   StreamSubscription<MockStatus>? _statusSub;
+  StreamSubscription<Position>? _positionSub;
   Timer? _reverseDebounce;
   int _reverseToken = 0;
 
@@ -61,6 +71,65 @@ class AppController extends ChangeNotifier {
     }
     if (selected != null && selectedAddress == null) _resolveAddress(selected!);
     notifyListeners();
+    unawaited(startLocationUpdates());
+  }
+
+  /// Asks for permission if needed and starts streaming the device location.
+  /// Returns false if permission was refused or location services are off.
+  Future<bool> startLocationUpdates({bool request = true}) async {
+    if (_positionSub != null) return true;
+    var perm = await Geolocator.checkPermission();
+    if (perm == LocationPermission.denied && request) {
+      perm = await Geolocator.requestPermission();
+    }
+    if (perm == LocationPermission.denied || perm == LocationPermission.deniedForever) {
+      locationDenied = true;
+      notifyListeners();
+      return false;
+    }
+    locationDenied = false;
+    if (MockPlatform.isAndroid) unawaited(refreshSetup());
+
+    // Show a cached fix immediately while the first live one arrives.
+    try {
+      final last = await Geolocator.getLastKnownPosition();
+      if (last != null) _onPosition(last);
+    } catch (_) {}
+
+    _positionSub = Geolocator.getPositionStream(
+      locationSettings: const LocationSettings(accuracy: LocationAccuracy.best, distanceFilter: 2),
+    ).listen(_onPosition, onError: (_) {
+      _positionSub?.cancel();
+      _positionSub = null;
+    });
+    return true;
+  }
+
+  void stopLocationUpdates() {
+    _positionSub?.cancel();
+    _positionSub = null;
+  }
+
+  void _onPosition(Position p) {
+    realPosition = LatLng(p.latitude, p.longitude);
+    realAccuracy = p.accuracy;
+    if (!_firstFix.isCompleted) _firstFix.complete(realPosition!);
+    notifyListeners();
+  }
+
+  /// Current position for "my location": the live fix, or a fresh one-shot.
+  Future<LatLng?> currentPosition() async {
+    if (realPosition != null) return realPosition;
+    if (!await startLocationUpdates()) return null;
+    try {
+      final p = await Geolocator.getCurrentPosition(
+        locationSettings: const LocationSettings(accuracy: LocationAccuracy.best),
+      ).timeout(const Duration(seconds: 12));
+      _onPosition(p);
+      return realPosition;
+    } catch (_) {
+      return null;
+    }
   }
 
   void _onStatus(MockStatus s) {
@@ -81,6 +150,7 @@ class AppController extends ChangeNotifier {
   Future<void> requestPermissions() async {
     setup = await MockPlatform.requestPermissions();
     notifyListeners();
+    if (setup.locationPermission) unawaited(startLocationUpdates(request: false));
   }
 
   void select(LatLng p, {String? label}) {
@@ -204,6 +274,7 @@ class AppController extends ChangeNotifier {
   @override
   void dispose() {
     _statusSub?.cancel();
+    _positionSub?.cancel();
     _reverseDebounce?.cancel();
     super.dispose();
   }

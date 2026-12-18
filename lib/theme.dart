@@ -14,6 +14,7 @@ class AppColors {
   static const live = Color(0xFF2EE59D);
   static const danger = Color(0xFFFF5A7A);
   static const amber = Color(0xFFFFC857);
+  static const blueDot = Color(0xFF2F7BFF);
 
   static const accentGradient = LinearGradient(
     colors: [violet, Color(0xFF4F8BFF), cyan],
