@@ -247,8 +247,9 @@ class IosHelpSheet extends StatelessWidget {
             n: 1,
             title: 'Xcode command line (recommended)',
             body: 'Phone plugged in and unlocked. Nothing to install — uses Xcode\'s devicectl. '
-                'Find your device id with “xcrun devicectl list devices”.',
+                'Replace <iPhone-UDID> with the Identifier shown by the first command.',
             commands: [
+              ('Find device ID', 'xcrun devicectl list devices'),
               ('Set location', 'xcrun devicectl device simulate location coordinate '
                   '--device <iPhone-UDID> --latitude $lat --longitude $lng'),
               ('Clear (back to real GPS)', 'xcrun devicectl device simulate location clear '
