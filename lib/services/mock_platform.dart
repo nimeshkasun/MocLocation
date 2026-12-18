@@ -66,10 +66,10 @@ class MockException implements Exception {
   String toString() => message;
 }
 
-/// Thin wrapper over the native `moc_location/*` channels.
+/// Thin wrapper over the native `geowarp/*` channels.
 class MockPlatform {
-  static const _control = MethodChannel('moc_location/control');
-  static const _events = EventChannel('moc_location/status');
+  static const _control = MethodChannel('geowarp/control');
+  static const _events = EventChannel('geowarp/status');
 
   static bool get isAndroid => Platform.isAndroid;
 

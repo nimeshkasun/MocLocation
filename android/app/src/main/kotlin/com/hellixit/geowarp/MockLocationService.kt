@@ -1,4 +1,4 @@
-package com.nimeshkasun.moc_location
+package com.hellixit.geowarp
 
 import android.annotation.SuppressLint
 import android.app.Notification
@@ -42,8 +42,8 @@ class MockLocationService : Service() {
         private const val NOTIFICATION_ID = 4711
         private const val UPDATE_INTERVAL_MS = 1000L
 
-        const val ACTION_START = "com.nimeshkasun.moc_location.START"
-        const val ACTION_STOP = "com.nimeshkasun.moc_location.STOP"
+        const val ACTION_START = "com.hellixit.geowarp.START"
+        const val ACTION_STOP = "com.hellixit.geowarp.STOP"
         const val EXTRA_LAT = "lat"
         const val EXTRA_LNG = "lng"
         const val EXTRA_ACCURACY = "accuracy"

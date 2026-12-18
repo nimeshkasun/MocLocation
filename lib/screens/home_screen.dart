@@ -180,21 +180,21 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin, 
       case MapStyle.dark:
         return TileLayer(
           urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-          userAgentPackageName: 'com.nimeshkasun.moc_location',
+          userAgentPackageName: 'com.hellixit.geowarp',
           maxNativeZoom: 19,
           tileBuilder: darkModeTileBuilder,
         );
       case MapStyle.light:
         return TileLayer(
           urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-          userAgentPackageName: 'com.nimeshkasun.moc_location',
+          userAgentPackageName: 'com.hellixit.geowarp',
           maxNativeZoom: 19,
         );
       case MapStyle.satellite:
         return TileLayer(
           urlTemplate:
               'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-          userAgentPackageName: 'com.nimeshkasun.moc_location',
+          userAgentPackageName: 'com.hellixit.geowarp',
           maxNativeZoom: 19,
         );
     }

@@ -1,4 +1,4 @@
-package com.nimeshkasun.moc_location
+package com.hellixit.geowarp
 
 import android.Manifest
 import android.annotation.SuppressLint
@@ -19,8 +19,8 @@ import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterActivity() {
 
-    private val methodChannelName = "moc_location/control"
-    private val eventChannelName = "moc_location/status"
+    private val methodChannelName = "geowarp/control"
+    private val eventChannelName = "geowarp/status"
     private var pendingPermissionResult: MethodChannel.Result? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
