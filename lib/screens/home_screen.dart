@@ -290,31 +290,6 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin, 
                 ],
               ),
 
-              // Top: search + live status
-              SafeArea(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(14, 10, 14, 0),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: _maxPanelWidth),
-                        child: PlaceSearchBar(onPicked: (p, label) => _pick(p, label)),
-                      ),
-                      const SizedBox(height: 10),
-                      AnimatedSwitcher(
-                        duration: const Duration(milliseconds: 300),
-                        transitionBuilder: (child, a) => FadeTransition(
-                          opacity: a,
-                          child: SizeTransition(sizeFactor: a, axisAlignment: -1, child: child),
-                        ),
-                        child: app.isMocking ? _liveChip() : const SizedBox.shrink(),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-
               // Right: map controls
               Positioned(
                 right: 14,
@@ -402,6 +377,32 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin, 
                         ],
                       ),
                     ),
+                  ),
+                ),
+              ),
+
+              // Top: search + live status. Last in the stack so its results
+              // dropdown draws above the map controls and the bottom card.
+              SafeArea(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(14, 10, 14, 0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: _maxPanelWidth),
+                        child: PlaceSearchBar(onPicked: (p, label) => _pick(p, label)),
+                      ),
+                      const SizedBox(height: 10),
+                      AnimatedSwitcher(
+                        duration: const Duration(milliseconds: 300),
+                        transitionBuilder: (child, a) => FadeTransition(
+                          opacity: a,
+                          child: SizeTransition(sizeFactor: a, axisAlignment: -1, child: child),
+                        ),
+                        child: app.isMocking ? _liveChip() : const SizedBox.shrink(),
+                      ),
+                    ],
                   ),
                 ),
               ),
