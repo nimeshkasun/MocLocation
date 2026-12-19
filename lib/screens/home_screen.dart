@@ -32,6 +32,8 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin, 
 
   AppController get app => widget.app;
 
+  static const _maxPanelWidth = 560.0;
+
   static const _fallbackCenter = LatLng(40.758, -73.9855); // Times Square
 
   @override
@@ -88,10 +90,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin, 
     final c = _flight = AnimationController(vsync: this, duration: const Duration(milliseconds: 900));
     final curve = CurvedAnimation(parent: c, curve: Curves.easeInOutCubic);
     c.addListener(() {
-      _map.move(
-        LatLng(latTween.evaluate(curve), lngTween.evaluate(curve)),
-        zoomTween.evaluate(curve),
-      );
+      _map.move(LatLng(latTween.evaluate(curve), lngTween.evaluate(curve)), zoomTween.evaluate(curve));
     });
     c.forward();
   }
@@ -108,10 +107,12 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin, 
       if (app.locationDenied) {
         ScaffoldMessenger.of(context)
           ..hideCurrentSnackBar()
-          ..showSnackBar(SnackBar(
-            content: const Text('Location permission is off for GeoWarp.'),
-            action: SnackBarAction(label: 'Settings', onPressed: Geolocator.openAppSettings),
-          ));
+          ..showSnackBar(
+            SnackBar(
+              content: const Text('Location permission is off for GeoWarp.'),
+              action: SnackBarAction(label: 'Settings', onPressed: Geolocator.openAppSettings),
+            ),
+          );
       } else {
         _snack('Couldn\'t get a location fix. Is Location turned on?');
       }
@@ -127,7 +128,9 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin, 
       final wasRunning = app.isMocking;
       await app.startMock();
       if (!mounted) return;
-      _snack(wasRunning ? 'Teleported ⚡ every app now sees the new spot' : 'Mocking started — switch to any app');
+      _snack(
+        wasRunning ? 'Teleported ⚡ every app now sees the new spot' : 'Mocking started — switch to any app',
+      );
     } on MockException catch (e) {
       if (!mounted) return;
       if (e.code == 'not_mock_app' || e.code == 'no_permission') {
@@ -150,8 +153,10 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin, 
         transitionDuration: const Duration(milliseconds: 380),
         pageBuilder: (_, _, _) => SetupScreen(app: app),
         transitionsBuilder: (_, a, _, child) => SlideTransition(
-          position: Tween(begin: const Offset(0, 1), end: Offset.zero)
-              .animate(CurvedAnimation(parent: a, curve: Curves.easeOutCubic)),
+          position: Tween(
+            begin: const Offset(0, 1),
+            end: Offset.zero,
+          ).animate(CurvedAnimation(parent: a, curve: Curves.easeOutCubic)),
           child: child,
         ),
       ),
@@ -160,9 +165,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin, 
 
   Future<void> _exportGpx() async {
     final file = await app.exportGpx();
-    await SharePlus.instance.share(
-      ShareParams(files: [XFile(file.path)], subject: 'GeoWarp GPX'),
-    );
+    await SharePlus.instance.share(ShareParams(files: [XFile(file.path)], subject: 'GeoWarp GPX'));
   }
 
   void _snack(String msg) {
@@ -294,7 +297,10 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin, 
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      PlaceSearchBar(onPicked: (p, label) => _pick(p, label)),
+                      ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: _maxPanelWidth),
+                        child: PlaceSearchBar(onPicked: (p, label) => _pick(p, label)),
+                      ),
                       const SizedBox(height: 10),
                       AnimatedSwitcher(
                         duration: const Duration(milliseconds: 300),
@@ -330,11 +336,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin, 
                       ),
                     ),
                     const SizedBox(height: 10),
-                    GlassIconButton(
-                      icon: Icons.near_me_rounded,
-                      tooltip: 'My location',
-                      onTap: _locateMe,
-                    ),
+                    GlassIconButton(icon: Icons.near_me_rounded, tooltip: 'My location', onTap: _locateMe),
                     if (mocked != null) ...[
                       const SizedBox(height: 10),
                       GlassIconButton(
@@ -365,32 +367,41 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin, 
                 child: SafeArea(
                   top: false,
                   minimum: const EdgeInsets.only(bottom: 12),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.only(right: 6, bottom: 6),
-                        child: Text(
-                          _attribution,
-                          style: TextStyle(
-                            fontSize: 10,
-                            color: (app.mapStyle == MapStyle.light ? Colors.black : Colors.white)
-                                .withValues(alpha: 0.6),
+                  // On tablets and Chromebooks keep the card phone-width, bottom-left,
+                  // so the map stays visible instead of a screen-wide slab.
+                  child: Align(
+                    alignment: Alignment.bottomLeft,
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: _maxPanelWidth),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.only(right: 6, bottom: 6),
+                            child: Text(
+                              _attribution,
+                              style: TextStyle(
+                                fontSize: 10,
+                                color: (app.mapStyle == MapStyle.light ? Colors.black : Colors.white)
+                                    .withValues(alpha: 0.6),
+                              ),
+                            ),
                           ),
-                        ),
+                          LocationPanel(
+                            app: app,
+                            onStart: _start,
+                            onStop: _stop,
+                            onOpenSetup: _openSetup,
+                            onExportGpx: _exportGpx,
+                            onIosHelp: () => showGlassSheet(
+                              context,
+                              (_) => IosHelpSheet(position: app.selected, onExportGpx: _exportGpx),
+                            ),
+                          ),
+                        ],
                       ),
-                      LocationPanel(
-                        app: app,
-                        onStart: _start,
-                        onStop: _stop,
-                        onOpenSetup: _openSetup,
-                        onExportGpx: _exportGpx,
-                        onIosHelp: () => showGlassSheet(
-                          context,
-                          (_) => IosHelpSheet(position: app.selected, onExportGpx: _exportGpx),
-                        ),
-                      ),
-                    ],
+                    ),
                   ),
                 ),
               ),
