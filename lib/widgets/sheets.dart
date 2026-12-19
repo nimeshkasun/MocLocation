@@ -68,8 +68,7 @@ class MapStyleSheet extends StatelessWidget {
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Icon(s.$3,
-                              color: s.$1 == MapStyle.light ? const Color(0xFF3B4466) : Colors.white),
+                          Icon(s.$3, color: s.$1 == MapStyle.light ? const Color(0xFF3B4466) : Colors.white),
                           const SizedBox(height: 8),
                           Text(
                             s.$2,
@@ -148,8 +147,11 @@ class _SavedPlacesSheetState extends State<SavedPlacesSheet> {
                   padding: const EdgeInsets.symmetric(vertical: 40, horizontal: 24),
                   child: Column(
                     children: [
-                      Icon(_tab == 0 ? Icons.star_outline_rounded : Icons.history_toggle_off_rounded,
-                          size: 44, color: AppColors.textDim),
+                      Icon(
+                        _tab == 0 ? Icons.star_outline_rounded : Icons.history_toggle_off_rounded,
+                        size: 44,
+                        color: AppColors.textDim,
+                      ),
                       const SizedBox(height: 10),
                       Text(
                         _tab == 0
@@ -191,13 +193,22 @@ class _SavedPlacesSheetState extends State<SavedPlacesSheet> {
           color: (_tab == 0 ? AppColors.amber : AppColors.violet).withValues(alpha: 0.16),
           borderRadius: BorderRadius.circular(12),
         ),
-        child: Icon(_tab == 0 ? Icons.star_rounded : Icons.history_rounded,
-            color: _tab == 0 ? AppColors.amber : AppColors.cyan, size: 20),
+        child: Icon(
+          _tab == 0 ? Icons.star_rounded : Icons.history_rounded,
+          color: _tab == 0 ? AppColors.amber : AppColors.cyan,
+          size: 20,
+        ),
       ),
-      title: Text(place.name, maxLines: 1, overflow: TextOverflow.ellipsis,
-          style: const TextStyle(fontWeight: FontWeight.w600)),
-      subtitle: Text(formatLatLng(place.position),
-          style: const TextStyle(color: AppColors.textDim, fontSize: 12.5)),
+      title: Text(
+        place.name,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: const TextStyle(fontWeight: FontWeight.w600),
+      ),
+      subtitle: Text(
+        formatLatLng(place.position),
+        style: const TextStyle(color: AppColors.textDim, fontSize: 12.5),
+      ),
       trailing: const Icon(Icons.chevron_right_rounded, color: AppColors.textDim),
     );
     if (_tab != 0) return tile;
@@ -237,29 +248,37 @@ class IosHelpSheet extends StatelessWidget {
           const Text('Mocking on iPhone', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
           const SizedBox(height: 8),
           const Text(
-            'iOS does not let any App Store-style app override the GPS for other apps. '
-            'Device-wide location spoofing on iOS goes through Apple\'s developer tooling from a Mac — '
-            'once set, Apple Maps, Google Maps and every other app see the simulated location.',
+            'iOS doesn\'t let apps change the location other apps see. Location simulation on iPhone '
+            'uses Apple\'s developer tools on a Mac. Once set, every app on your iPhone, maps included, '
+            'sees the simulated location.',
             style: TextStyle(color: AppColors.textDim, height: 1.45),
           ),
           const SizedBox(height: 18),
           _Step(
             n: 1,
             title: 'Xcode command line (recommended)',
-            body: 'Phone plugged in and unlocked. Nothing to install — uses Xcode\'s devicectl. '
+            body:
+                'Phone plugged in and unlocked. Nothing to install — uses Xcode\'s devicectl. '
                 'Replace <iPhone-UDID> with the Identifier shown by the first command.',
             commands: [
               ('Find device ID', 'xcrun devicectl list devices'),
-              ('Set location', 'xcrun devicectl device simulate location coordinate '
-                  '--device <iPhone-UDID> --latitude $lat --longitude $lng'),
-              ('Clear (back to real GPS)', 'xcrun devicectl device simulate location clear '
-                  '--device <iPhone-UDID>'),
+              (
+                'Set location',
+                'xcrun devicectl device simulate location coordinate '
+                    '--device <iPhone-UDID> --latitude $lat --longitude $lng',
+              ),
+              (
+                'Clear (back to real GPS)',
+                'xcrun devicectl device simulate location clear '
+                    '--device <iPhone-UDID>',
+              ),
             ],
           ),
           _Step(
             n: 2,
             title: 'pymobiledevice3',
-            body: 'On iOS 17+ keep the tunnel running in its own Terminal window, then set or clear '
+            body:
+                'On iOS 17+ keep the tunnel running in its own Terminal window, then set or clear '
                 'the location from another window.',
             commands: [
               ('1 · Start tunnel (leave running)', 'sudo pymobiledevice3 remote tunneld'),
@@ -270,7 +289,8 @@ class IosHelpSheet extends StatelessWidget {
           _Step(
             n: 3,
             title: 'Xcode with GPX',
-            body: 'Export the GPX below, run any app on the iPhone from Xcode and choose '
+            body:
+                'Export the GPX below, run any app on the iPhone from Xcode and choose '
                 'Debug › Simulate Location › Add GPX File… Works while the debug session is attached; '
                 'choose “Don\'t Simulate Location” to clear.',
           ),
@@ -319,7 +339,10 @@ class _Step extends StatelessWidget {
             height: 28,
             alignment: Alignment.center,
             decoration: const BoxDecoration(gradient: AppColors.accentGradient, shape: BoxShape.circle),
-            child: Text('$n', style: const TextStyle(fontWeight: FontWeight.w800, color: Colors.white)),
+            child: Text(
+              '$n',
+              style: const TextStyle(fontWeight: FontWeight.w800, color: Colors.white),
+            ),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -402,8 +425,18 @@ class _CommandBoxState extends State<_CommandBox> {
               AnimatedSwitcher(
                 duration: const Duration(milliseconds: 180),
                 child: _copied
-                    ? const Icon(Icons.check_circle_rounded, key: ValueKey('ok'), size: 18, color: AppColors.live)
-                    : const Icon(Icons.copy_rounded, key: ValueKey('copy'), size: 16, color: AppColors.textDim),
+                    ? const Icon(
+                        Icons.check_circle_rounded,
+                        key: ValueKey('ok'),
+                        size: 18,
+                        color: AppColors.live,
+                      )
+                    : const Icon(
+                        Icons.copy_rounded,
+                        key: ValueKey('copy'),
+                        size: 16,
+                        color: AppColors.textDim,
+                      ),
               ),
             ],
           ),

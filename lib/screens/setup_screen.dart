@@ -77,7 +77,8 @@ class _SetupScreenState extends State<SetupScreen> with WidgetsBindingObserver {
                   const SizedBox(height: 10),
                   const Text(
                     'Android only lets one app feed fake locations to the whole system. '
-                    'Three quick steps and every app — Google Maps included — will see your mocked position.',
+                    'Three quick steps and every app on this device — maps and navigation included — will see '
+                    'your mocked position.',
                     style: TextStyle(color: AppColors.textDim, height: 1.45),
                   ),
                   const SizedBox(height: 20),
@@ -91,21 +92,27 @@ class _SetupScreenState extends State<SetupScreen> with WidgetsBindingObserver {
                     ),
                   ),
                   const SizedBox(height: 6),
-                  Text('$done of 3 complete',
-                      style: const TextStyle(color: AppColors.textDim, fontSize: 12.5)),
+                  Text(
+                    '$done of 3 complete',
+                    style: const TextStyle(color: AppColors.textDim, fontSize: 12.5),
+                  ),
                   const SizedBox(height: 20),
                   _StepCard(
                     index: 1,
                     done: s.locationPermission,
                     title: 'Allow location & notifications',
-                    body: 'Needed to run the background service that keeps your mocked location alive, '
+                    body:
+                        'Needed to run the background service that keeps your mocked location alive, '
                         'with a notification so you can stop it from anywhere.',
                     action: s.locationPermission ? null : 'Grant permissions',
                     onAction: () async {
                       await widget.app.requestPermissions();
                       if (!widget.app.setup.locationPermission && context.mounted) {
-                        _snack(context, 'Permission denied — enable Location in App settings.',
-                            action: SnackBarAction(label: 'Open', onPressed: MockPlatform.openAppSettings));
+                        _snack(
+                          context,
+                          'Permission denied — enable Location in App settings.',
+                          action: SnackBarAction(label: 'Open', onPressed: MockPlatform.openAppSettings),
+                        );
                       }
                     },
                   ),
@@ -113,7 +120,8 @@ class _SetupScreenState extends State<SetupScreen> with WidgetsBindingObserver {
                     index: 2,
                     done: devOn,
                     title: 'Enable Developer options',
-                    body: 'Open Settings › About phone and tap “Build number” 7 times. '
+                    body:
+                        'Open Settings › About phone and tap “Build number” 7 times. '
                         'You\'ll see “You are now a developer!”.',
                     action: devOn ? null : 'Open About phone',
                     onAction: MockPlatform.openDeveloperOptions,
@@ -145,11 +153,13 @@ class _SetupScreenState extends State<SetupScreen> with WidgetsBindingObserver {
                   ),
                   const SizedBox(height: 24),
                   const _Tip(
-                    text: 'Tip: for Google Maps, set Location mode to high accuracy and turn off '
-                        '“Google Location Accuracy” / Wi-Fi scanning if it keeps snapping back to your real position.',
+                    text:
+                        'Tip: if a map app keeps snapping back to your real position, turn off improved location '
+                        'accuracy and Wi-Fi / Bluetooth scanning in Location settings.',
                   ),
                   const _Tip(
-                    text: 'Battery savers (Samsung, Xiaomi, OnePlus…) may kill background apps. '
+                    text:
+                        'Battery savers (Samsung, Xiaomi, OnePlus…) may kill background apps. '
                         'Set GeoWarp\'s battery usage to “Unrestricted” for long sessions.',
                   ),
                 ],
@@ -193,9 +203,7 @@ class _StepCard extends StatelessWidget {
         decoration: BoxDecoration(
           color: AppColors.surface.withValues(alpha: 0.8),
           borderRadius: BorderRadius.circular(22),
-          border: Border.all(
-            color: done ? AppColors.live.withValues(alpha: 0.5) : AppColors.stroke,
-          ),
+          border: Border.all(color: done ? AppColors.live.withValues(alpha: 0.5) : AppColors.stroke),
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -213,7 +221,10 @@ class _StepCard extends StatelessWidget {
               ),
               child: done
                   ? const Icon(Icons.check_rounded, color: Colors.white, size: 20)
-                  : Text('$index', style: const TextStyle(fontWeight: FontWeight.w800, color: Colors.white)),
+                  : Text(
+                      '$index',
+                      style: const TextStyle(fontWeight: FontWeight.w800, color: Colors.white),
+                    ),
             ),
             const SizedBox(width: 14),
             Expanded(
@@ -247,16 +258,16 @@ class _Tip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(bottom: 10),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Icon(Icons.lightbulb_outline_rounded, size: 18, color: AppColors.amber),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text(text, style: const TextStyle(color: AppColors.textDim, fontSize: 12.5, height: 1.4)),
-            ),
-          ],
+    padding: const EdgeInsets.only(bottom: 10),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Icon(Icons.lightbulb_outline_rounded, size: 18, color: AppColors.amber),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(text, style: const TextStyle(color: AppColors.textDim, fontSize: 12.5, height: 1.4)),
         ),
-      );
+      ],
+    ),
+  );
 }
