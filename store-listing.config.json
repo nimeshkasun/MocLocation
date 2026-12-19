@@ -27,7 +27,7 @@
     "help": ["Simulate on iPhone", "from your Mac"]
   },
   "screens": {
-    "phone": ["map", "live", "search", "saved", "styles", "setup", "help"],
+    "phone": ["map", "live", "search", "saved", "styles", "setup"],
     "tablet": ["map", "live", "search", "saved", "styles"],
     "foldable": ["map", "live", "saved"],
     "desktop": ["map", "live", "search", "saved", "styles"],
