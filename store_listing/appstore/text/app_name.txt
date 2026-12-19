@@ -1,1 +1,1 @@
-GeoWarp: Location Tester
+GeoWarp: Mock GPS Location
