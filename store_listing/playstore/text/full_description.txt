@@ -1,0 +1,35 @@
+GeoWarp moves your device's GPS location to any spot you pick on the map, so you can test location-based apps without leaving your desk.
+
+Drop a pin, tap Start, and every app on the device sees the new position: maps, delivery and ride apps, check-in features, geofences and anything else you're building. The mock location keeps running in the background while you switch apps or turn the screen off. A notification shows where you are and lets you stop it from anywhere.
+
+PICK ANY SPOT
+• Tap or long-press the map to drop a pin
+• Search for a place, or paste coordinates like "6.9245, 79.8447"
+• See the address of the spot before you start
+• Choose dark, light or satellite maps
+
+TELEPORT WHILE YOU TEST
+• Start once, then tap "Teleport here" to jump to a new spot without stopping
+• Set the reported accuracy, from ±1 m to ±50 m
+• Turn on natural drift for a small, realistic wobble
+• A live badge shows how long the mock location has been running
+
+KEEP YOUR TEST SPOTS HANDY
+• Save the places you test most often
+• Recent spots are kept automatically
+• Copy coordinates with one tap
+
+SET UP ONCE
+Android only lets one app provide mock locations. GeoWarp walks you through it:
+1. Allow location and notifications
+2. Turn on Developer options
+3. Choose GeoWarp as the mock location app
+
+The checklist updates itself as you go, and you only do it once.
+
+GOOD TO KNOW
+• GeoWarp uses Android's standard mock location setting. It does not need root.
+• Some apps detect or refuse mock locations, and network-based checks (such as your IP address) are not changed.
+• Your picked locations and saved places stay on your device. Map tiles and place search come from OpenStreetMap.
+
+GeoWarp is built for developers and testers. Please use it responsibly and respect the terms of the apps you test.

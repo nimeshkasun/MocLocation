@@ -1,0 +1,1 @@
+First release of GeoWarp: pick a spot on the map, search places or paste coordinates, export GPX, and copy ready-to-run commands to simulate the location on your iPhone from your Mac.

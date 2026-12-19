@@ -1,0 +1,38 @@
+{
+  "app": { "name": "GeoWarp", "tagline": ["Test your app anywhere.", "Pick a spot, simulate GPS."] },
+  "output": "store_listing",
+  "screenshots": "store_listing/.work/shots",
+  "icon": "assets/branding/app_icon_1024.png",
+  "iconBackground": "#4F8BFF",
+  "colors": {
+    "frame": "#0B0D17",
+    "shadow": "rgba(11,13,23,.45)",
+    "hero": "linear-gradient(135deg,#7C5CFF 0%,#4F8BFF 55%,#22D3EE 100%)",
+    "heroText": "#FFFFFF",
+    "heroTagline": "#F2F4FF"
+  },
+  "looks": [
+    { "background": "linear-gradient(150deg,#7C5CFF 0%,#4F8BFF 60%,#22D3EE 100%)", "text": "#FFFFFF" },
+    { "background": "linear-gradient(160deg,#241B57 0%,#0B0D17 75%)", "text": "#F2F4FF", "decorationColor": "#22D3EE", "decorationOpacity": 0.16 },
+    { "background": "linear-gradient(160deg,#F7F8FF 0%,#E4E8FF 100%)", "text": "#241B57", "decorationColor": "#7C5CFF", "decorationOpacity": 0.18 }
+  ],
+  "decoration": { "type": "rings", "color": "#FFFFFF", "opacity": 0.12 },
+  "captions": {
+    "map": ["Pick any spot", "on the map"],
+    "live": ["Every app sees", "your new location"],
+    "search": ["Search places or", "paste coordinates"],
+    "saved": ["Keep your test spots", "one tap away"],
+    "styles": ["Dark, light", "or satellite"],
+    "setup": ["Ready in", "three quick steps"],
+    "help": ["Simulate on iPhone", "from your Mac"]
+  },
+  "screens": {
+    "phone": ["map", "live", "search", "saved", "styles", "setup", "help"],
+    "tablet": ["map", "live", "search", "saved", "styles"],
+    "foldable": ["map", "live", "saved"],
+    "desktop": ["map", "live", "search", "saved", "styles"],
+    "ipad": ["map", "search", "help", "saved", "styles"],
+    "artwork": ["map", "search", "help"]
+  },
+  "credit": { "text": "Map data © OpenStreetMap contributors", "screens": ["map", "live", "search", "saved"] }
+}

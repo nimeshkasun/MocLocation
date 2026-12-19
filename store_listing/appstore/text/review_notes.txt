@@ -1,0 +1,12 @@
+GeoWarp has no sign-in, so no demo account is needed.
+
+What the app does on iPhone: it lets developers pick a location (tap the map, search, or paste coordinates), save test spots, and export that location as a GPX file. The help screen (? button next to Export GPX) lists the matching Apple developer commands with the chosen coordinates filled in.
+
+GeoWarp does not change the device location by itself and uses no private APIs. Location simulation is done with Apple's own developer tools: Xcode's Debug > Simulate Location with the exported GPX file, or "xcrun devicectl device simulate location" from a Mac.
+
+How to review:
+1. Allow location access when asked (used only to show your position on the map).
+2. Tap the map to drop a pin. The address appears in the card at the bottom.
+3. Tap Export GPX to share the GPX file.
+4. Tap the ? button to see the developer commands. Tap any command to copy it.
+5. Tap the star to save a place, then open saved places with the bookmark button on the right.
