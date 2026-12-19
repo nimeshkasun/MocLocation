@@ -1,0 +1,1 @@
+Set a mock GPS location for testing. Every app sees it, even in the background.

@@ -1,0 +1,30 @@
+GeoWarp helps developers and testers check how their apps behave in other places. Pick any spot on the map, and GeoWarp gives you everything you need to simulate that location on your iPhone with Apple's developer tools.
+
+PICK THE EXACT SPOT
+• Tap the map to drop a pin, or search for a place
+• Paste coordinates like "6.9245, 79.8447" to jump straight there
+• See the address before you use it
+• Choose dark, light or satellite maps
+• See your real location as a blue dot for reference
+
+SEND IT TO YOUR IPHONE
+iOS doesn't allow apps to change the location other apps see, so GeoWarp works with the tools Apple provides for developers:
+• Export a GPX file for Xcode's Simulate Location
+• Copy a ready-to-run command for your Mac, with your coordinates already filled in
+• Copy the matching command to clear the simulated location when you're done
+• Commands for the iOS Simulator are included too
+
+Once set from your Mac, every app on your iPhone sees the simulated location.
+
+KEEP YOUR TEST SPOTS HANDY
+• Save the places you test most often
+• Recent spots are kept automatically
+• Copy coordinates with one tap
+
+WHAT YOU NEED
+• A Mac with Xcode installed
+• Developer Mode turned on, on your iPhone
+• Your iPhone connected to the Mac
+
+PRIVACY
+Your saved places stay on your device. Map tiles and place search come from OpenStreetMap. GeoWarp has no accounts and no tracking.

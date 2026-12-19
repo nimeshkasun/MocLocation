@@ -1,0 +1,7 @@
+First release of GeoWarp:
+• Mock your GPS location for every app, even in the background
+• Search places or paste coordinates
+• Teleport to a new spot without stopping
+• Saved and recent test spots
+• Dark, light and satellite maps
+• Guided one-time setup
